@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متجر العناية بالبشرة — تسوق الآن</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- SheetJS for importing Excel database exported from admin panel -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Google Fonts: Tajawal & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif;
+      background-color: #f4f7f5;
+      color: #1a2421;
+      overflow-x: hidden;
+    }
+    .sage-gradient {
+      background: linear-gradient(135deg, #1e4d40 0%, #2d6a5b 100%);
+    }
+    .sage-gradient-soft {
+      background: linear-gradient(135deg, #eef5f2 0%, #e1ede8 100%);
+    }
+    .cat-pill.active {
+      background-color: #1e4d40;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(30, 77, 64, 0.25);
+      border-color: #1e4d40;
+    }
+    .product-card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(30, 77, 64, 0.08);
+    }
+    /* Custom scrollbar for horizontal category strip on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth slide for cart drawer */
+    #cart-drawer {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.35s ease forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Sticky Header -->
+  <header class="sage-gradient text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Store Identity -->
+      <a href="#top" class="flex items-center gap-3 group">
+        <div id="header-logo-wrap" class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center text-2xl shadow-inner overflow-hidden">
+          <img id="header-logo-img" class="hidden w-full h-full object-cover" alt="شعار المتجر" />
+          <span id="header-logo-emoji">🌿</span>
+        </div>
+        <div>
+          <h1 id="header-store-name" class="text-lg sm:text-xl font-extrabold leading-tight tracking-tight">متجر العناية بالبشرة</h1>
+          <p id="header-store-sub" class="text-[11px] sm:text-xs text-emerald-100/90">منتجات أصلية 100% • توصيل سريع لباب منزلك</p>
+        </div>
+      </a>
+
+      <!-- Search Bar (Desktop & Tablet) -->
+      <div class="flex-1 max-w-md order-3 md:order-2 w-full md:w-auto">
+        <div class="relative">
+          <input
+            id="search-input"
+            type="text"
+            placeholder="ابحث عن سيروم، غسول، واقي شمس..."
+            class="w-full pr-10 pl-4 py-2.5 rounded-xl bg-white/95 text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300 shadow-sm"
+          />
+          <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-base pointer-events-none">🔍</span>
+        </div>
+      </div>
+
+      <!-- Cart Button -->
+      <button
+        id="btn-open-cart"
+        type="button"
+        class="order-2 md:order-3 relative px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition flex items-center gap-2 font-bold text-sm border border-white/20 shadow-sm"
+      >
+        <span class="text-lg">🛍️</span>
+        <span class="hidden sm:inline">سلة التسوق</span>
+        <span id="cart-badge" class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-amber-400 text-emerald-950 text-xs font-extrabold flex items-center justify-center shadow">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-8">
+
+    <!-- Hero Banner -->
+    <section class="sage-gradient rounded-3xl p-6 sm:p-10 text-white shadow-lg relative overflow-hidden">
+      <!-- Decorative organic circles -->
+      <div class="absolute -left-12 -top-12 w-56 h-56 rounded-full bg-white/5 pointer-events-none"></div>
+      <div class="absolute -right-10 -bottom-16 w-72 h-72 rounded-full bg-emerald-300/10 pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-4 text-center md:text-right max-w-xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-emerald-100 text-xs font-bold backdrop-blur-sm">
+            ✨ روتينك اليومي لبشرة صحية ومشرقة
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold leading-snug">
+            اكتشفي سر النضارة الطبيعية مع منتجات <span id="hero-store-name">متجر العناية بالبشرة</span>
+          </h2>
+          <p class="text-sm sm:text-base text-emerald-100/90 leading-relaxed">
+            مجموعة مختارة بعناية من أفضل السيرومات، المرطبات، وواقيات الشمس المناسبة لجميع أنواع البشرة، مع تغليف أنيق وتوصيل سريع.
+          </p>
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2">
+            <a href="#products-section" class="px-6 py-3 rounded-xl bg-white text-emerald-900 font-extrabold text-sm hover:bg-emerald-50 transition shadow-md">
+              تسوق الآن ←
+            </a>
+            <span id="hero-city-badge" class="px-4 py-3 rounded-xl bg-white/10 text-white text-xs sm:text-sm font-semibold border border-white/15">
+              🚚 توصيل متوفر داخل البصرة والمحافظات
+            </span>
+          </div>
+        </div>
+
+        <!-- Visual Emblem Card -->
+        <div class="hidden md:flex w-52 h-52 rounded-3xl bg-white/10 border border-white/20 backdrop-blur-md items-center justify-center shadow-2xl shrink-0">
+          <div class="text-center space-y-2">
+            <div class="text-6xl">🧴✨</div>
+            <p class="text-xs font-bold text-emerald-100">عناية متكاملة</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust / Features Bar -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center text-xl shrink-0">✅</div>
+        <div>
+          <p class="text-xs sm:text-sm font-bold text-gray-800">منتجات أصلية</p>
+          <p class="text-[11px] text-gray-500">مضمونة 100%</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center text-xl shrink-0">🎀</div>
+        <div>
+          <p class="text-xs sm:text-sm font-bold text-gray-800">تغليف أنيق وآمن</p>
+          <p class="text-[11px] text-gray-500">يحمي طلبك بالكامل</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center text-xl shrink-0">🚚</div>
+        <div>
+          <p class="text-xs sm:text-sm font-bold text-gray-800">توصيل سريع</p>
+          <p class="text-[11px] text-gray-500">الدفع عند الاستلام</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center text-xl shrink-0">💬</div>
+        <div>
+          <p class="text-xs sm:text-sm font-bold text-gray-800">دعم واستشارات</p>
+          <p class="text-[11px] text-gray-500">عبر واتساب وإنستغرام</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories Filter & Products Header -->
+    <section id="products-section" class="space-y-5 scroll-mt-24">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-emerald-950">تصفح المنتجات</h3>
+          <p id="products-count-text" class="text-xs sm:text-sm text-gray-500 mt-0.5">اختر ما يناسب روتين بشرتك</p>
+        </div>
+      </div>
+
+      <!-- Category Pills Strip -->
+      <div id="categories-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Product Grid -->
+      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="empty-products" class="hidden bg-white rounded-3xl p-10 text-center border border-gray-100 shadow-sm">
+        <div class="text-5xl mb-3">🌿</div>
+        <h4 class="text-lg font-bold text-gray-800">لم نجد منتجات مطابقة</h4>
+        <p class="text-sm text-gray-500 mt-1">جرب البحث بكلمة أخرى أو اختر تصنيف "الكل".</p>
+        <button id="btn-reset-filters" type="button" class="mt-4 px-5 py-2.5 rounded-xl bg-emerald-800 text-white text-sm font-bold hover:bg-emerald-700 transition">
+          عرض كل المنتجات
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-gray-200 mt-12">
+    <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+      <div class="space-y-2">
+        <h4 id="footer-store-name" class="text-base font-extrabold text-emerald-900">متجر العناية بالبشرة</h4>
+        <p id="footer-policy" class="text-xs text-gray-500 leading-relaxed">
+          الاستبدال خلال 48 ساعة للمنتج المغلق وبحالته الأصلية. نسعد دائماً بخدمتكم.
+        </p>
+      </div>
+
+      <div class="space-y-2">
+        <h4 class="text-sm font-bold text-gray-800">تواصل معنا</h4>
+        <ul class="space-y-1.5 text-xs text-gray-600">
+          <li>📞 الهاتف: <span id="footer-phone" class="font-semibold text-gray-800">—</span></li>
+          <li>📸 إنستغرام: <span id="footer-ig" class="font-semibold text-gray-800">—</span></li>
+          <li>📍 العنوان: <span id="footer-city" class="font-semibold text-gray-800">—</span></li>
+        </ul>
+      </div>
+
+      <div class="space-y-3">
+        <h4 class="text-sm font-bold text-gray-800">مزامنة بيانات المتجر</h4>
+        <p class="text-[11px] text-gray-500">
+          يتكامل هذا المتجر تلقائياً مع نظام الإدارة عبر المتصفح. يمكنك أيضاً تحديث المنتجات من ملف قاعدة البيانات:
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <label class="px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold cursor-pointer transition border border-emerald-200 inline-flex items-center gap-1.5">
+            <span>📤</span><span>استيراد Excel / JSON</span>
+            <input id="input-import-db" type="file" accept=".xlsx,.xls,.json" class="hidden" />
+          </label>
+          <a href="skincare_store_v4.html" class="px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition inline-flex items-center gap-1.5">
+            <span>⚙️</span><span>لوحة الإدارة</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="bg-[#eef2f0] py-3 text-center text-xs text-gray-500">
+      جميع الحقوق محفوظة © <span id="footer-year">2026</span> — <span id="footer-copy-name">متجر العناية بالبشرة</span>
+    </div>
+  </footer>
+
+  <!-- Cart Drawer Backdrop -->
+  <div id="cart-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-[2px] hidden z-40 transition-opacity"></div>
+
+  <!-- Cart Side Drawer -->
+  <aside id="cart-drawer" class="fixed top-0 left-0 h-full w-full max-w-md bg-white shadow-2xl z-50 flex flex-col translate-x-[-100%]">
+    <!-- Drawer Header -->
+    <div class="sage-gradient text-white px-5 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="text-xl">🛍️</span>
+        <div>
+          <h3 class="font-extrabold text-base leading-tight">سلة التسوق</h3>
+          <p id="drawer-count-sub" class="text-[11px] text-emerald-100">0 منتجات</p>
+        </div>
+      </div>
+      <button id="btn-close-cart" type="button" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-lg font-bold transition">✕</button>
+    </div>
+
+    <!-- Drawer Content (Cart Items + Checkout Form) -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-5">
+      <!-- Empty Cart View -->
+      <div id="cart-empty-view" class="py-16 text-center space-y-3">
+        <div class="text-5xl opacity-80">🛒</div>
+        <h4 class="font-bold text-gray-800">سلتك فارغة حالياً</h4>
+        <p class="text-xs text-gray-500">أضيفي منتجات العناية بالبشرة المفضلة لديك لإتمام الطلب.</p>
+      </div>
+
+      <!-- Cart Items List -->
+      <div id="cart-items-list" class="space-y-3 hidden"></div>
+
+      <!-- Checkout Form (shown when cart has items) -->
+      <form id="checkout-form" class="hidden space-y-4 pt-4 border-t border-gray-200">
+        <h4 class="font-extrabold text-emerald-950 text-sm flex items-center gap-1.5">
+          <span>📋</span><span>بيانات التوصيل وإتمام الطلب</span>
+        </h4>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">الاسم الكامل *</label>
+            <input id="chk-name" type="text" required placeholder="مثال: سارة أحمد" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">رقم الهاتف (واتساب) *</label>
+            <input id="chk-phone" type="tel" required placeholder="0770xxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 text-right" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">العنوان / المنطقة *</label>
+            <input id="chk-address" type="text" required placeholder="مثال: البصرة — العشار، قرب..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">أجور التوصيل</label>
+            <select id="chk-delivery" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:border-emerald-700">
+              <option value="5000">توصيل قياسي (5,000)</option>
+              <option value="0">استلام مباشر من المتجر (مجاني)</option>
+              <option value="6000">توصيل لمحافظة أخرى (6,000)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">ملاحظات إضافية (اختياري)</label>
+            <textarea id="chk-notes" rows="2" placeholder="أي ملاحظة حول وقت التوصيل أو التغليف..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"></textarea>
+          </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="bg-[#f4f7f5] rounded-2xl p-4 space-y-2 text-sm border border-emerald-100">
+          <div class="flex justify-between text-gray-600">
+            <span>المجموع الفرعي:</span>
+            <span id="sum-subtotal" class="font-bold text-gray-800">0</span>
+          </div>
+          <div class="flex justify-between text-gray-600">
+            <span>أجور التوصيل:</span>
+            <span id="sum-delivery" class="font-bold text-gray-800">0</span>
+          </div>
+          <div class="flex justify-between items-center pt-2 border-t border-emerald-200 text-base font-extrabold text-emerald-900">
+            <span>الإجمالي النهائي:</span>
+            <span id="sum-total">0</span>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl sage-gradient text-white font-extrabold text-sm shadow-lg hover:opacity-95 active:scale-[0.99] transition">
+          ✅ تأكيد وإرسال الطلب
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Order Success Modal -->
+  <div id="modal-success" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 text-center animate-fade max-h-[92vh] overflow-y-auto">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-4xl">🎉</div>
+      <div>
+        <h3 class="text-xl font-extrabold text-emerald-950">تم استلام طلبك بنجاح!</h3>
+        <p class="text-xs text-gray-500 mt-1">تم تسجيل الطلب وخصم المنتجات من المخزن تلقائياً.</p>
+      </div>
+
+      <div class="bg-[#f4f7f5] rounded-2xl p-4 text-right space-y-2 border border-emerald-100 text-sm">
+        <div class="flex justify-between">
+          <span class="text-gray-500 text-xs">رقم الطلب:</span>
+          <span id="succ-order-id" class="font-extrabold text-emerald-900">ORD-1002</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500 text-xs">الاسم:</span>
+          <span id="succ-name" class="font-bold text-gray-800">—</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500 text-xs">العنوان:</span>
+          <span id="succ-address" class="font-semibold text-gray-700 text-xs">—</span>
+        </div>
+        <div id="succ-items" class="pt-2 border-t border-gray-200 space-y-1 text-xs text-gray-700"></div>
+        <div class="flex justify-between pt-2 border-t border-emerald-200 font-extrabold text-emerald-900 text-base">
+          <span>الإجمالي المطلوب:</span>
+          <span id="succ-total">0</span>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <a id="btn-succ-whatsapp" href="#" target="_blank" rel="noopener" class="w-full py-3 rounded-xl bg-green-600 hover:bg-green-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition">
+          <span>📲</span><span>إرسال تفاصيل الطلب عبر واتساب للمتجر</span>
+        </a>
+        <button id="btn-succ-close" type="button" class="w-full py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm transition">
+          العودة للتسوق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 left-5 sm:left-auto sm:min-w-[280px] bg-emerald-950 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-bold hidden z-[60] text-center sm:text-right"></div>
+
+  <script>
+    // Shared localStorage key matching skincare_store_v4.html
+    const STORAGE_KEY = 'skincare_store_db_v1';
+
+    const CATEGORIES = ['الكل', 'سيروم', 'غسول', 'مرطب', 'واقي شمس', 'ماسك', 'تونر', 'مقشر', 'عناية بالعيون'];
+
+    // Default demo data matching skincare_store_v4.html + rich storefront items
+    const DEFAULT_STATE = {
+      expenses: [],
+      purchases: [],
+      settings: {
+        storeName: 'متجر العناية بالبشرة',
+        phone: '07700000000',
+        instagram: '@skincare_store',
+        city: 'البصرة',
+        currency: 'د.ع',
+        lowStock: 5,
+        lastBackup: '',
+        logo: '',
+        policy: 'الاستبدال خلال 48 ساعة للمنتج المغلق وبحالته الأصلية.'
+      },
+      products: [
+        { id: 'p1', sku: 'SK-001', name: 'سيروم فيتامين سي 30مل', category: 'سيروم', variant: '30مل — لإشراقة البشرة', cost: 12000, price: 22000, stock: 23 },
+        { id: 'p2', sku: 'SK-002', name: 'غسول لطيف للبشرة الحساسة', category: 'غسول', variant: '200مل — خالي من العطور', cost: 9000, price: 16000, stock: 15 },
+        { id: 'p3', sku: 'SK-003', name: 'واقي شمس SPF50+ غير دهني', category: 'واقي شمس', variant: '50مل — حماية عالية', cost: 11000, price: 19500, stock: 18 },
+        { id: 'p4', sku: 'SK-004', name: 'كريم مرطب بالهيالورونيك أسيد', category: 'مرطب', variant: '50مل — ترطيب عميق 24 ساعة', cost: 10000, price: 18000, stock: 4 },
+        { id: 'p5', sku: 'SK-005', name: 'تونر مهدئ بماء الورد والنياسيناميد', category: 'تونر', variant: '150مل — لتقليص المسام', cost: 7500, price: 14000, stock: 12 },
+        { id: 'p6', sku: 'SK-006', name: 'ماسك الطين الأخضر المنقي', category: 'ماسك', variant: '100مل — للبشرة الدهنية والمختلطة', cost: 8000, price: 15000, stock: 0 },
+        { id: 'p7', sku: 'SK-007', name: 'مقشر أحماض الفواكه AHA/BHA', category: 'مقشر', variant: '30مل — لتجديد الخلايا', cost: 11500, price: 21000, stock: 9 },
+        { id: 'p8', sku: 'SK-008', name: 'كريم العيون بالكافيين والبيبتيد', category: 'عناية بالعيون', variant: '15مل — ضد الهالات والانتفاخ', cost: 13000, price: 24000, stock: 6 }
+      ],
+      packaging: [
+        { id: 'pk1', name: 'علبة كرتون متوسطة', packCost: 25000, packQty: 50, perOrder: 1 },
+        { id: 'pk2', name: 'ستيكر الشعار + كرت شكر', packCost: 10000, packQty: 100, perOrder: 1 }
+      ],
+      orders: [
+        {
+          id: 'ORD-1001',
+          date: '2026-12-05',
+          customerName: 'مثال: زبون تجريبي',
+          customerPhone: '07701234567',
+          customerAddress: 'البصرة — الجزائر',
+          items: [{ productId: 'p1', name: 'سيروم فيتامين سي 30مل', qty: 2, price: 22000, cost: 12000 }],
+          packagingCost: 600,
+          discount: 0,
+          deliveryFee: 5000,
+          status: 'مكتمل'
+        }
+      ]
+    };
+
+    const CATEGORY_STYLE = {
+      'سيروم': { emoji: '💧', bg: 'from-amber-50 to-emerald-50', badge: 'bg-amber-100 text-amber-800' },
+      'غسول': { emoji: '🫧', bg: 'from-sky-50 to-emerald-50', badge: 'bg-sky-100 text-sky-800' },
+      'مرطب': { emoji: '🧴', bg: 'from-emerald-50 to-teal-50', badge: 'bg-emerald-100 text-emerald-800' },
+      'واقي شمس': { emoji: '☀️', bg: 'from-yellow-50 to-orange-50', badge: 'bg-orange-100 text-orange-800' },
+      'ماسك': { emoji: '🎭', bg: 'from-lime-50 to-emerald-50', badge: 'bg-lime-100 text-lime-800' },
+      'تونر': { emoji: '🌸', bg: 'from-pink-50 to-rose-50', badge: 'bg-pink-100 text-pink-800' },
+      'مقشر': { emoji: '✨', bg: 'from-purple-50 to-emerald-50', badge: 'bg-purple-100 text-purple-800' },
+      'عناية بالعيون': { emoji: '👁️', bg: 'from-indigo-50 to-sky-50', badge: 'bg-indigo-100 text-indigo-800' },
+      'أخرى': { emoji: '🌿', bg: 'from-gray-50 to-emerald-50', badge: 'bg-gray-100 text-gray-800' }
+    };
+
+    let state = loadState();
+    let cart = []; // [{ productId, name, price, cost, qty }]
+    let activeCategory = 'الكل';
+    let searchQuery = '';
+
+    const $ = id => document.getElementById(id);
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.products)) {
+            return {
+              settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {}),
+              products: parsed.products,
+              packaging: Array.isArray(parsed.packaging) ? parsed.packaging : DEFAULT_STATE.packaging,
+              orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+              expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+              purchases: Array.isArray(parsed.purchases) ? parsed.purchases : []
+            };
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function localISO(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function fmtNum(n) {
+      return (Number(n) || 0).toLocaleString('en-US');
+    }
+
+    function fmt(n) {
+      const cur = state.settings.currency || 'د.ع';
+      return fmtNum(n) + ' ' + cur;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function waNumber(p) {
+      let d = String(p || '').replace(/\D/g, '');
+      if (!d) return '';
+      if (d.startsWith('00')) d = d.slice(2);
+      else if (d.startsWith('0')) d = '964' + d.slice(1);
+      else if (d.length === 10 && d.startsWith('7')) d = '964' + d;
+      return d;
+    }
+
+    function getPackagingPerOrder() {
+      return Math.round((state.packaging || []).reduce((sum, item) => {
+        const unitCost = item.packQty > 0 ? item.packCost / item.packQty : 0;
+        return sum + (unitCost * (Number(item.perOrder) || 0));
+      }, 0));
+    }
+
+    function showToast(msg, isError = false) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.className = 'fixed bottom-5 right-5 left-5 sm:left-auto sm:min-w-[280px] px-4 py-3 rounded-2xl shadow-xl text-sm font-bold z-[60] text-center sm:text-right ' +
+        (isError ? 'bg-red-700 text-white' : 'bg-emerald-950 text-white');
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    // ── Rendering ──
+    function renderStoreIdentity() {
+      const s = state.settings;
+      const storeName = s.storeName || 'متجر العناية بالبشرة';
+      document.title = storeName + ' — تسوق الآن';
+      $('header-store-name').textContent = storeName;
+      $('hero-store-name').textContent = storeName;
+      $('footer-store-name').textContent = storeName;
+      $('footer-copy-name').textContent = storeName;
+      $('footer-phone').textContent = s.phone || '—';
+      $('footer-ig').textContent = s.instagram || '—';
+      $('footer-city').textContent = s.city || '—';
+      $('footer-year').textContent = new Date().getFullYear();
+      if (s.city) {
+        $('hero-city-badge').textContent = `🚚 توصيل متوفر داخل ${s.city} والمحافظات`;
+      }
+      if (s.policy) {
+        $('footer-policy').textContent = s.policy;
+      }
+      if (s.logo) {
+        $('header-logo-img').src = s.logo;
+        $('header-logo-img').classList.remove('hidden');
+        $('header-logo-emoji').classList.add('hidden');
+      } else {
+        $('header-logo-img').classList.add('hidden');
+        $('header-logo-emoji').classList.remove('hidden');
+      }
+      // Update delivery dropdown currency labels
+      const cur = s.currency || 'د.ع';
+      const delSel = $('chk-delivery');
+      delSel.options[0].textContent = `توصيل قياسي (5,000 ${cur})`;
+      delSel.options[1].textContent = `استلام مباشر من المتجر (مجاني)`;
+      delSel.options[2].textContent = `توصيل لمحافظة أخرى (6,000 ${cur})`;
+    }
+
+    function renderCategories() {
+      const bar = $('categories-bar');
+      bar.innerHTML = CATEGORIES.map(cat => `
+        <button
+          type="button"
+          data-cat="${escapeHtml(cat)}"
+          class="cat-pill shrink-0 px-4 py-2 rounded-full border border-gray-200 bg-white text-gray-700 text-xs sm:text-sm font-bold hover:border-emerald-600 transition ${activeCategory === cat ? 'active' : ''}"
+        >
+          ${cat !== 'الكل' ? (CATEGORY_STYLE[cat]?.emoji || '🌿') + ' ' : ''}${escapeHtml(cat)}
+        </button>
+      `).join('');
+    }
+
+    function renderProducts() {
+      const grid = $('product-grid');
+      const empty = $('empty-products');
+      const lowTh = Number(state.settings.lowStock) || 5;
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = state.products.filter(p => {
+        const matchCat = activeCategory === 'الكل' || p.category === activeCategory;
+        const matchQ = !q ||
+          (p.name || '').toLowerCase().includes(q) ||
+          (p.category || '').toLowerCase().includes(q) ||
+          (p.variant || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      $('products-count-text').textContent = `عرض ${filtered.length} من أصل ${state.products.length} منتج`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(p => {
+        const style = CATEGORY_STYLE[p.category] || CATEGORY_STYLE['أخرى'];
+        const out = (Number(p.stock) || 0) <= 0;
+        const low = !out && p.stock <= lowTh;
+        const inCartItem = cart.find(c => c.productId === p.id);
+        const inCartQty = inCartItem ? inCartItem.qty : 0;
+
+        const stockBadge = out
+          ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-100 text-red-700">نفذت الكمية</span>'
+          : low
+            ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">كمية محدودة (${p.stock})</span>`
+            : `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">متوفر</span>`;
+
+        return `
+          <article class="product-card bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+            <!-- Visual Product Header -->
+            <div class="relative h-40 bg-gradient-to-br ${style.bg} flex items-center justify-center">
+              <span class="text-6xl drop-shadow-sm select-none">${style.emoji}</span>
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-bold ${style.badge}">
+                ${escapeHtml(p.category || 'عناية')}
+              </span>
+              <div class="absolute top-3 left-3">${stockBadge}</div>
+            </div>
+
+            <!-- Product Body -->
+            <div class="p-4 flex-1 flex flex-col justify-between gap-4">
+              <div class="space-y-1.5">
+                <h4 class="font-extrabold text-gray-900 text-base leading-snug">${escapeHtml(p.name)}</h4>
+                ${p.variant ? `<p class="text-xs text-gray-500 font-medium">${escapeHtml(p.variant)}</p>` : '<p class="text-xs text-gray-400">منتج عناية بالبشرة أصلي</p>'}
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-3 border-t border-gray-100">
+                <div>
+                  <span class="block text-[10px] text-gray-400 font-semibold">السعر</span>
+                  <span class="text-lg font-extrabold text-emerald-900">${fmt(p.price)}</span>
+                </div>
+
+                <button
+                  type="button"
+                  data-add="${escapeHtml(p.id)}"
+                  ${out ? 'disabled' : ''}
+                  class="px-4 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm ${
+                    out
+                      ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                      : 'bg-emerald-800 hover:bg-emerald-700 active:scale-95 text-white'
+                  }"
+                >
+                  <span>${out ? 'غير متوفر' : (inCartQty > 0 ? `في السلة (${inCartQty})` : '+ أضف للسلة')}</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderCart() {
+      const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+      $('cart-badge').textContent = totalItems;
+      $('drawer-count-sub').textContent = `${totalItems} ${totalItems === 1 ? 'منتج' : 'منتجات'}`;
+
+      const listEl = $('cart-items-list');
+      const emptyEl = $('cart-empty-view');
+      const formEl = $('checkout-form');
+
+      if (cart.length === 0) {
+        listEl.classList.add('hidden');
+        formEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.classList.remove('hidden');
+      formEl.classList.remove('hidden');
+
+      listEl.innerHTML = cart.map(item => {
+        const prod = state.products.find(p => p.id === item.productId);
+        const maxStock = prod ? prod.stock : item.qty;
+        return `
+          <div class="flex items-center justify-between gap-3 bg-[#f4f7f5] rounded-2xl p-3 border border-gray-200/70">
+            <div class="min-w-0 flex-1">
+              <p class="font-bold text-sm text-gray-900 truncate">${escapeHtml(item.name)}</p>
+              <p class="text-xs text-emerald-800 font-semibold mt-0.5">${fmt(item.price)} × ${item.qty} = ${fmt(item.price * item.qty)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-qty-dec="${escapeHtml(item.productId)}" class="w-7 h-7 rounded-lg bg-white border border-gray-300 text-gray-700 font-bold text-sm hover:bg-gray-100">−</button>
+              <span class="w-6 text-center text-sm font-extrabold">${item.qty}</span>
+              <button type="button" data-qty-inc="${escapeHtml(item.productId)}" ${item.qty >= maxStock ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white border border-gray-300 text-gray-700 font-bold text-sm hover:bg-gray-100 disabled:opacity-40">+</button>
+              <button type="button" data-qty-del="${escapeHtml(item.productId)}" class="w-7 h-7 rounded-lg bg-red-50 text-red-600 font-bold text-xs hover:bg-red-100 mr-1" title="حذف">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateCheckoutTotals();
+    }
+
+    function updateCheckoutTotals() {
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const delivery = Number($('chk-delivery').value) || 0;
+      $('sum-subtotal').textContent = fmt(subtotal);
+      $('sum-delivery').textContent = delivery === 0 ? 'مجاني' : fmt(delivery);
+      $('sum-total').textContent = fmt(subtotal + delivery);
+    }
+
+    function openCart() {
+      $('cart-backdrop').classList.remove('hidden');
+      $('cart-drawer').style.transform = 'translateX(0)';
+    }
+
+    function closeCart() {
+      $('cart-backdrop').classList.add('hidden');
+      $('cart-drawer').style.transform = 'translateX(-100%)';
+    }
+
+    function addToCart(productId) {
+      const prod = state.products.find(p => p.id === productId);
+      if (!prod || prod.stock <= 0) {
+        showToast('هذا المنتج غير متوفر حالياً.', true);
+        return;
+      }
+      const existing = cart.find(c => c.productId === productId);
+      const newQty = (existing ? existing.qty : 0) + 1;
+      if (newQty > prod.stock) {
+        showToast(`عذراً، المتوفر من هذا المنتج هو ${prod.stock} قطع فقط.`, true);
+        return;
+      }
+      const displayName = prod.name + (prod.variant ? ' — ' + prod.variant : '');
+      if (existing) {
+        existing.qty = newQty;
+      } else {
+        cart.push({
+          productId: prod.id,
+          name: displayName,
+          price: Number(prod.price) || 0,
+          cost: Number(prod.cost) || 0,
+          qty: 1
+        });
+      }
+      renderCart();
+      renderProducts();
+      showToast(`تمت إضافة "${prod.name}" إلى السلة 🛍️`);
+    }
+
+    // ── FEFO Batch Stock Deduction (compatible with skincare_store_v4.html) ──
+    function deductStock(prod, qty) {
+      const alloc = [];
+      let left = qty;
+      if (Array.isArray(prod.batches)) {
+        prod.batches
+          .filter(b => b.qty > 0)
+          .sort((a, b) => (a.expiry || '9999').localeCompare(b.expiry || '9999'))
+          .forEach(b => {
+            if (left <= 0) return;
+            const take = Math.min(b.qty, left);
+            b.qty -= take;
+            left -= take;
+            alloc.push({ bid: b.id, qty: take });
+          });
+      }
+      prod.stock = Math.max(0, (Number(prod.stock) || 0) - qty);
+      return alloc;
+    }
+
+    // ── Submit Order ──
+    function handleCheckout(e) {
+      e.preventDefault();
+      if (cart.length === 0) {
+        showToast('سلتك فارغة!', true);
+        return;
+      }
+      const customerName = $('chk-name').value.trim();
+      const customerPhone = $('chk-phone').value.trim();
+      const customerAddress = $('chk-address').value.trim();
+      const deliveryFee = Number($('chk-delivery').value) || 0;
+      const notes = $('chk-notes').value.trim();
+
+      if (!customerName || !customerPhone || !customerAddress) {
+        showToast('يرجى تعبئة الاسم ورقم الهاتف والعنوان.', true);
+        return;
+      }
+
+      // Verify stock availability
+      const short = cart.find(item => {
+        const p = state.products.find(x => x.id === item.productId);
+        return !p || item.qty > p.stock;
+      });
+      if (short) {
+        showToast(`الكمية المطلوبة من "${short.name}" غير متوفرة حالياً.`, true);
+        return;
+      }
+
+      // Generate sequential Order ID compatible with admin system (e.g., ORD-1002)
+      const maxNum = state.orders.reduce((m, o) => {
+        const n = parseInt(String(o.id).replace(/\D/g, ''), 10) || 0;
+        return Math.max(m, n);
+      }, 1000);
+      const orderId = 'ORD-' + (maxNum + 1);
+
+      const packagingCost = getPackagingPerOrder();
+      const packItems = (state.packaging || []).map(k => ({
+        id: k.id,
+        name: k.name,
+        qty: Number(k.perOrder) || 0,
+        unitCost: k.packQty > 0 ? k.packCost / k.packQty : 0
+      })).filter(x => x.qty > 0);
+
+      // Build order matching skincare_store_v4.html schema
+      const orderItems = cart.map(item => {
+        const prod = state.products.find(p => p.id === item.productId);
+        const alloc = prod ? deductStock(prod, item.qty) : [];
+        return {
+          productId: item.productId,
+          name: item.name,
+          qty: item.qty,
+          price: item.price,
+          cost: item.cost,
+          alloc
+        };
+      });
+
+      const newOrder = {
+        id: orderId,
+        date: localISO(new Date()),
+        customerName,
+        customerPhone,
+        customerAddress: notes ? `${customerAddress} (ملاحظة: ${notes})` : customerAddress,
+        items: orderItems,
+        packagingCost,
+        packItems,
+        discount: 0,
+        deliveryFee,
+        paidAmount: 0,
+        status: 'جديد'
+      };
+
+      // Deduct packaging stock if tracked
+      packItems.forEach(pi => {
+        const k = state.packaging.find(x => x.id === pi.id);
+        if (k && k.stock !== undefined && k.stock !== null) {
+          k.stock = Math.max(0, Number(k.stock) - pi.qty);
+        }
+      });
+
+      state.orders.push(newOrder);
+      saveState();
+
+      // Prepare success modal
+      const subtotal = orderItems.reduce((s, i) => s + i.price * i.qty, 0);
+      const grandTotal = subtotal + deliveryFee;
+
+      $('succ-order-id').textContent = orderId;
+      $('succ-name').textContent = customerName;
+      $('succ-address').textContent = customerAddress;
+      $('succ-items').innerHTML = orderItems.map(i => `
+        <div class="flex justify-between">
+          <span>${escapeHtml(i.name)} × ${i.qty}</span>
+          <span class="font-bold">${fmt(i.price * i.qty)}</span>
+        </div>
+      `).join('');
+      $('succ-total').textContent = fmt(grandTotal);
+
+      // WhatsApp message to store owner
+      const storePhone = waNumber(state.settings.phone);
+      const itemsText = orderItems.map(i => `• ${i.name} (×${i.qty}) — ${fmt(i.price * i.qty)}`).join('\n');
+      const waMsg =
+        `مرحباً ${state.settings.storeName} 🌿\n` +
+        `طلب جديد رقم: ${orderId}\n\n` +
+        `👤 الاسم: ${customerName}\n` +
+        `📞 الهاتف: ${customerPhone}\n` +
+        `📍 العنوان: ${customerAddress}\n` +
+        (notes ? `📝 ملاحظات: ${notes}\n` : '') +
+        `\n🛍️ المنتجات:\n${itemsText}\n\n` +
+        `🚚 التوصيل: ${deliveryFee === 0 ? 'مجاني (استلام مباشر)' : fmt(deliveryFee)}\n` +
+        `💰 الإجمالي النهائي: ${fmt(grandTotal)}`;
+
+      const waBtn = $('btn-succ-whatsapp');
+      if (storePhone) {
+        waBtn.href = `https://wa.me/${storePhone}?text=${encodeURIComponent(waMsg)}`;
+        waBtn.classList.remove('hidden');
+      } else {
+        waBtn.classList.add('hidden');
+      }
+
+      // Reset cart and form
+      cart = [];
+      $('checkout-form').reset();
+      closeCart();
+      renderCart();
+      renderProducts();
+
+      const modal = $('modal-success');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // ── Import DB (Excel .xlsx or JSON) from Admin System ──
+    function handleImportFile(file) {
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (ext === 'json') {
+        const rd = new FileReader();
+        rd.onload = ev => {
+          try {
+            const p = JSON.parse(ev.target.result);
+            if (!p || !Array.isArray(p.products)) throw new Error('bad');
+            state = {
+              settings: Object.assign({}, DEFAULT_STATE.settings, p.settings || {}),
+              products: p.products,
+              packaging: p.packaging || [],
+              orders: p.orders || [],
+              expenses: p.expenses || [],
+              purchases: p.purchases || []
+            };
+            saveState();
+            renderAll();
+            showToast('تم تحديث المتجر من ملف JSON بنجاح! ✅');
+          } catch (err) {
+            showToast('ملف JSON غير صالح.', true);
+          }
+        };
+        rd.readAsText(file);
+        return;
+      }
+
+      if (typeof XLSX === 'undefined') {
+        showToast('مكتبة Excel غير متوفرة حالياً، تأكد من الاتصال بالإنترنت.', true);
+        return;
+      }
+      const rd = new FileReader();
+      rd.onload = ev => {
+        try {
+          const data = new Uint8Array(ev.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+
+          if (wb.Sheets['المخزن والمنتجات']) {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets['المخزن والمنتجات']);
+            state.products = rows.map((r, i) => ({
+              id: String(r['المعرف'] || ('p_' + Date.now() + '_' + i)),
+              sku: String(r['رمز المنتج'] || ''),
+              name: String(r['اسم المنتج'] || 'منتج'),
+              category: String(r['الفئة'] || 'أخرى'),
+              cost: Number(r['سعر الشراء']) || 0,
+              price: Number(r['سعر البيع']) || 0,
+              stock: Number(r['المتوفر بالمخزن']) || 0,
+              variant: String(r['الخيار'] || ''),
+              supplier: String(r['المورد'] || ''),
+              batches: []
+            }));
+          }
+
+          if (wb.Sheets['مواد التغليف']) {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets['مواد التغليف']);
+            state.packaging = rows.map((r, i) => ({
+              id: String(r['المعرف'] || ('pk_' + Date.now() + '_' + i)),
+              name: String(r['مادة التغليف'] || 'مادة تغليف'),
+              packCost: Number(r['سعر العبوة']) || 0,
+              packQty: Number(r['العدد بالعبوة']) || 1,
+              perOrder: Number(r['الكمية للطلب']) || 1,
+              stock: (r['المتوفر'] === undefined || r['المتوفر'] === '') ? undefined : (Number(r['المتوفر']) || 0),
+              supplier: String(r['المورد'] || '')
+            }));
+          }
+
+          if (wb.Sheets['إعدادات المتجر']) {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets['إعدادات المتجر']);
+            rows.forEach(r => {
+              if (r['المفتاح'] && state.settings.hasOwnProperty(r['المفتاح'])) {
+                state.settings[r['المفتاح']] = String(r['القيمة'] || '');
+              }
+            });
+          }
+
+          saveState();
+          renderAll();
+          showToast('تم تحديث المتجر من ملف Excel بنجاح! ✅');
+        } catch (err) {
+          showToast('تعذر قراءة ملف Excel.', true);
+        }
+      };
+      rd.readAsArrayBuffer(file);
+    }
+
+    function renderAll() {
+      renderStoreIdentity();
+      renderCategories();
+      renderProducts();
+      renderCart();
+    }
+
+    // ── Event Listeners ──
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+
+      // Search
+      $('search-input').addEventListener('input', e => {
+        searchQuery = e.target.value;
+        renderProducts();
+      });
+
+      // Categories
+      $('categories-bar').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-cat]');
+        if (!btn) return;
+        activeCategory = btn.dataset.cat;
+        renderCategories();
+        renderProducts();
+      });
+
+      $('btn-reset-filters').addEventListener('click', () => {
+        activeCategory = 'الكل';
+        searchQuery = '';
+        $('search-input').value = '';
+        renderCategories();
+        renderProducts();
+      });
+
+      // Product Grid -> Add to cart
+      $('product-grid').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-add]');
+        if (!btn || btn.disabled) return;
+        addToCart(btn.dataset.add);
+      });
+
+      // Cart Drawer Open / Close
+      $('btn-open-cart').addEventListener('click', openCart);
+      $('btn-close-cart').addEventListener('click', closeCart);
+      $('cart-backdrop').addEventListener('click', closeCart);
+
+      // Cart Item Quantity Controls
+      $('cart-items-list').addEventListener('click', e => {
+        const inc = e.target.closest('button[data-qty-inc]');
+        const dec = e.target.closest('button[data-qty-dec]');
+        const del = e.target.closest('button[data-qty-del]');
+
+        if (inc) {
+          const id = inc.dataset.qtyInc;
+          const item = cart.find(c => c.productId === id);
+          const prod = state.products.find(p => p.id === id);
+          if (item && prod && item.qty < prod.stock) {
+            item.qty++;
+            renderCart();
+            renderProducts();
+          }
+        } else if (dec) {
+          const id = dec.dataset.qtyDec;
+          const idx = cart.findIndex(c => c.productId === id);
+          if (idx > -1) {
+            if (cart[idx].qty > 1) cart[idx].qty--;
+            else cart.splice(idx, 1);
+            renderCart();
+            renderProducts();
+          }
+        } else if (del) {
+          const id = del.dataset.qtyDel;
+          cart = cart.filter(c => c.productId !== id);
+          renderCart();
+          renderProducts();
+        }
+      });
+
+      $('chk-delivery').addEventListener('change', updateCheckoutTotals);
+      $('checkout-form').addEventListener('submit', handleCheckout);
+
+      // Success Modal Close
+      $('btn-succ-close').addEventListener('click', () => {
+        $('modal-success').classList.add('hidden');
+        $('modal-success').classList.remove('flex');
+      });
+
+      // Import DB
+      $('input-import-db').addEventListener('change', e => {
+        if (e.target.files && e.target.files[0]) {
+          handleImportFile(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
